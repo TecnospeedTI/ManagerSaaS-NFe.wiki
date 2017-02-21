@@ -20,7 +20,7 @@ Este tutorial tem como objetivo mostrar como é feita a comunicação com o `Man
 - O envio é feito através de um POST, dessa forma no nosso exemplo utilizamos o seguinte código no arquivo `envia.php` para fazer a requisição para o `SaaS`.
 
 ```php
-
+<?php
 //Carregamos o conteúdo do arquivo NFe.tx2, pois dentro dele nós temos todos os dados necessários para autorizar uma nota.
   $tx2 = file_get_contents('NFe.tx2');
   
@@ -69,5 +69,26 @@ Este tutorial tem como objetivo mostrar como é feita a comunicação com o `Man
 
 //Devolvemos para o front o conteúdo de resposta do SaaS
   echo($body); 
-
+?>
 ```
+***
+### `Consulta`
+> Parâmetros necessários
+ - Grupo
+  - Se refere ao nome do grupo no qual a empresa que está emitindo a nota faz parte.
+ - CNPJ
+  - Ele é de acordo com a empresa que está emitindo a nota.
+ - Filtro
+  - Ele é referente ao que vamos usar para consultar, por exemplo a chave de uma nota e o parâmetro.
+ - Campos
+  - Serão os campos que queremos que sejam retornados nessa consulta, abaixo temos uma tabela de todos os campos que podem ser consultados.
+
+| handle  | chave | situacao | nnf  | codnf |
+| ------ | ------ | ------ | ------ | ------ |
+| nrecibo  | nprotenvio | nprotcanc | nprotinutil  | nregdpec |
+| modoentrada  | modosaida | cnpj | motivo  | dtautorizacao |
+| dtcadadstro  | dtcancelamento | dtemissao | impresso  | envemail |
+| email  | docdestinatario | nomedestinatario | idgrupo  | idintegracao |
+| nlote  | numero | dhdpec | nomegrupo  | eventos |
+| ambiente  | impressora | origem | sincronizadopm  | cstat |
+| importado  | destinada | xmldestinatario |
