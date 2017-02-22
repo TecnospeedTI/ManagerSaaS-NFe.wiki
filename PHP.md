@@ -57,7 +57,7 @@ Este tutorial tem como objetivo mostrar como é feita a comunicação com o `Man
 
   $result="";
 
-//Lemos todas as linhas do retorno da requisição e atribuimos elas para a variável $result
+//Lemos todas as linhas do retorno da requisição e atribuímos elas para a variável $result
   while (!feof($socket))
   {
     $result .= fgets($socket, 4096);
@@ -92,3 +92,97 @@ Este tutorial tem como objetivo mostrar como é feita a comunicação com o `Man
 | nlote  | numero | dhdpec | nomegrupo  | eventos |
 | ambiente  | impressora | origem | sincronizadopm  | cstat |
 | importado  | destinada | xmldestinatario |
+
+- A consulta é feita através de um `GET`, ela serve para a atualização de valores de uma nota em seu sistema por exemplo, abaixo o exemplo que utilizamos no arquivo `consulta.php`.
+
+```php
+<?php
+//Criamos a variável $curl e com o comando curl_init(); damos o poder a ela de acessar uma determinada URL.      
+  $curl = curl_init();
+
+/*Aqui montamos a URL de consulta, no final ela terá o seguinte formato:   
+https://managersaashom.tecnospeed.com.br:7071/ManagerAPIWeb/nfe/consulta?grupo=edoc&cnpj=08187168000160&filtro=chave=41170208187168000160553210000006521000000019&campos=situacao,nprotenvio*/
+   $urlconsulta = "https://".$_GET['host'].":7071/ManagerAPIWeb/nfe/consulta?"."grupo=".$_GET['grupo']."&cnpj=".$_GET['cnpj']."&filtro=".$_GET['filtroconsulta']."&campos=".$_GET['camposconsulta'];
+
+//Da mesma forma que fizemos a autenticação para o Envio, vamos precisar para a Consulta.
+  $usuario = $_GET['usuario'];
+  $senha = $_GET['senha'];
+
+  $auth = base64_encode("$usuario:$senha");
+
+//Montamos então as opções do cURL para enviarmos a requisição.
+  curl_setopt_array($curl, array(
+      CURLOPT_RETURNTRANSFER => 1,
+      CURLOPT_SSL_VERIFYPEER => false,
+      CURLOPT_URL => $urlconsulta,
+      CURLOPT_USERAGENT => 'Codular Sample cURL Request'
+    ));
+
+  curl_setopt($curl, CURLOPT_HTTPHEADER, array(
+      'Authorization: Basic '.$auth
+    ));
+
+//Com o comando curl_exec($curl); nós enviamos o GET para o SaaS.
+  $retorno = curl_exec($curl);
+
+//É importante que sempre que uma comunicação for aberta, após o uso ela seja fechada.
+  curl_close($curl);
+  echo $retorno; 
+?>
+```
+***
+### `Impressão`
+> Parâmetros necessários
+ - Grupo
+  - Se refere ao nome do grupo no qual a empresa que está emitindo a nota faz parte.
+ - CNPJ
+  - Ele é de acordo com a empresa que está emitindo a nota.
+ - ChaveNota
+  - Chave da nota que estamos fazer a impressão.
+ - url
+  - Este parâmetro aceita dois valores, sendo:
+  - 1 - Retorna a URL do PDF gerado.
+  - 2 - Retorna o conteúdo do arquivo PDF.
+
+- A impressão é feita através de um `GET`, essa rota nos retorna um link que ao ser acessado pelo seu cliente, ele será redirecionado para o download do PDF da nota, abaixo o exemplo que utilizamos no arquivo `imprime.php`.
+
+```php
+<?php
+  $curl = curl_init();
+   $urlconsulta = "https://".$_GET['host'].":7071/ManagerAPIWeb/nfe/imprime?"."grupo=".$_GET['grupo']."&cnpj=".$_GET['cnpj']."&chavenota=".$_GET['chavenota']."&url=1";
+  //Autenticação
+  $usuario = $_GET['usuario'];
+  $senha = $_GET['senha'];
+
+  $auth = base64_encode("$usuario:$senha");
+
+  curl_setopt_array($curl, array(
+  	  CURLOPT_RETURNTRANSFER => 1,
+  	  CURLOPT_SSL_VERIFYPEER => false,
+  	  CURLOPT_URL => $urlconsulta,
+  	  CURLOPT_USERAGENT => 'Codular Sample cURL Request'
+  	));
+
+  curl_setopt($curl, CURLOPT_HTTPHEADER, array(
+  	  'Authorization: Basic '.$auth
+  	));
+
+  $retorno = curl_exec($curl);
+
+  curl_close($curl);
+  echo $retorno;
+?>
+```
+***
+### `Cancela`
+> Parâmetros necessários
+ - Grupo
+  - Se refere ao nome do grupo no qual a empresa que está emitindo a nota faz parte.
+ - CNPJ
+  - Ele é de acordo com a empresa que está emitindo a nota.
+ - ChaveNota
+  - Chave da nota que estamos fazer a impressão.
+ - Justificativa
+  - Um motivo do cancelamento de pelo menos 15 caracteres.
+
+- O cancelamento é feito através de um `POST`, com essa rota podemos cancelar qualquer nota que esteja dentro do prazo estabelecido pela `Sefaz do estado`.
