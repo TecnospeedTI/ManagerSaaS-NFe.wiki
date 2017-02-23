@@ -1,1 +1,0 @@
-### TecnospeedTI 2017
